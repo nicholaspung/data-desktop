@@ -15,6 +15,7 @@ import settingsStore, { isMetricsEnabled } from "@/store/settings-store";
 import { findOverlappingEntries } from "@/lib/time-entry-utils";
 import { Button } from "@/components/ui/button";
 import { FEATURE_ICONS } from "@/lib/icons";
+import { TimeTrackerExportButton } from "@/features/time-tracker/export-button";
 
 export const Route = createFileRoute("/time-tracker")({
   component: TimeTrackerPage,
@@ -107,6 +108,7 @@ function TimeTrackerPage() {
           guideContent={timeTrackerGuideContent}
           storageKey="time-tracker-page"
         >
+          <TimeTrackerExportButton />
           {overlappingEntries.length > 0 && (
             <Button
               variant="outline"

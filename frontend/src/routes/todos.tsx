@@ -7,6 +7,7 @@ import {
 import { CompactInfoPanel } from "@/components/reusable/info-panel";
 import TodoList from "@/features/todos/todo-list";
 import AddTodoButton from "@/features/todos/add-todo-button";
+import { TodosExportButton } from "@/features/todos/export-button";
 import PrivateToggleButton from "@/components/reusable/private-toggle-button";
 import { useState } from "react";
 import { useStore } from "@tanstack/react-store";
@@ -94,6 +95,7 @@ This approach helps you learn from missed deadlines while still making progress 
           storageKey="todos-page"
         >
           <div className="flex items-center gap-2">
+            <TodosExportButton />
             <PrivateToggleButton
               showPrivate={showPrivate}
               onToggle={setShowPrivate}

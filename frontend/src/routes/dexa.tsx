@@ -8,6 +8,13 @@ import {
 import { CompactInfoPanel } from "@/components/reusable/info-panel";
 import AddDexaScanButton from "@/features/dexa/add-dexa-scan-button";
 import EditDexaScanButton from "@/features/dexa/edit-dexa-scan-button";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import { useFieldDefinitions } from "@/features/field-definitions/field-definitions-store";
+import { exportToCSV } from "@/lib/csv-export";
+import dataStore from "@/store/data-store";
+import { DEXAScan } from "@/store/dexa-definitions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/dexa")({
   component: DexaPage,
@@ -121,7 +128,36 @@ The **Bone Density** tab provides information about bone health:
   },
 ];
 
+function buildDexaExportFilename() {
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  return `dexa_export_${timestamp}.csv`;
+}
+
 export default function DexaPage() {
+  const { getDatasetFields } = useFieldDefinitions();
+  const dexaFields = getDatasetFields("dexa");
+
+  const handleExport = async () => {
+    const scans = dataStore.state.dexa as DEXAScan[];
+    if (scans.length === 0) {
+      toast.error("Add a DEXA scan before exporting CSV.");
+      return;
+    }
+
+    const savedPath = await exportToCSV(
+      scans as unknown as Record<string, unknown>[],
+      dexaFields,
+      buildDexaExportFilename(),
+    );
+
+    if (!savedPath) {
+      toast.error("Failed to export DEXA CSV.");
+      return;
+    }
+
+    toast.success("DEXA CSV exported successfully.");
+  };
+
   return (
     <FeatureLayout
       header={
@@ -133,6 +169,10 @@ export default function DexaPage() {
         >
           <AddDexaScanButton />
           <EditDexaScanButton />
+          <Button variant="outline" className="gap-2" onClick={() => void handleExport()}>
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
         </FeatureHeader>
       }
       sidebar={

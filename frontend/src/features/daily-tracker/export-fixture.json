@@ -1,0 +1,19 @@
+{
+  "format": "data-desktop-metrics",
+  "version": 1,
+  "exportedAt": "2026-10-26T12:00:00Z",
+  "datasets": {
+    "metric_categories": [{"id":"category-old","name":"Personal","createdAt":"2020-01-01T00:00:00Z"}],
+    "metrics": [
+      {"id":"metric-zero","name":"Concentration","type":"number","unit":"points","category_id":"category-old","default_value":"0","private":true,"active":false,"schedule_frequency":"interval","schedule_interval_value":3,"schedule_interval_unit":"days","goal_value":"5","goal_type":"minimum","extra":{"original":true}},
+      {"id":"metric-false","name":"Exercise","type":"boolean","default_value":"false","category_id":"missing-category"}
+    ],
+    "experiments": [{"id":"experiment-old","name":"Morning exercise","start_date":"2020-03-08","start_state":"Original baseline","end_state":"Original conclusion","starting_images":["old-image.jpg"],"status":"completed"}],
+    "experiment_metrics": [{"id":"target-old","experiment_id":"experiment-old","metric_id":"metric-zero","target":"5","target_type":"atleast","importance":3}],
+    "daily_logs": [
+      {"id":"log-zero","metric_id":"metric-zero","experiment_id":"experiment-old","date":"2020-03-08T00:00:00-08:00","value":"0","notes":"Original note","goal_value":"2","goal_type":"minimum","createdAt":"2020-03-09T01:02:03Z","lastModified":"2020-03-10T04:05:06Z"},
+      {"id":"log-false","metric_id":"metric-false","date":"2020-11-01","value":"false","notes":""},
+      {"id":"log-missing","metric_id":"deleted-metric","date":"unrecognized legacy date","value":null,"custom_field":[false,0,""]}
+    ]
+  }
+}

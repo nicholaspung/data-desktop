@@ -7,6 +7,7 @@ import { CompactInfoPanel } from "@/components/reusable/info-panel";
 import AddCategoryDialog from "@/features/daily-tracker/add-category-dialog";
 import AddMetricModal from "@/features/daily-tracker/add-metric-modal";
 import DailyTrackerCalendarView from "@/features/daily-tracker/daily-tracker-calendar-view";
+import { MetricArchiveExportButton } from "@/features/daily-tracker/export-button";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/calendar")({
@@ -144,6 +145,7 @@ function RouteComponent() {
         >
           <AddMetricModal buttonLabel="Add Metric" buttonSize="sm" />
           <AddCategoryDialog />
+          <MetricArchiveExportButton />
         </FeatureHeader>
       }
       sidebar={

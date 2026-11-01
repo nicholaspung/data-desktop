@@ -18,7 +18,11 @@ import BodyMeasurementManager from "@/features/body-measurements/body-measuremen
 import BodyMeasurementsCSVImport from "@/features/body-measurements/body-measurements-csv-import";
 import PrivateToggleButton from "@/components/reusable/private-toggle-button";
 import { useState, useMemo } from "react";
-import { Scale, TrendingUp } from "lucide-react";
+import { Download, Scale, TrendingUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { exportToCSV } from "@/lib/csv-export";
+import { BODY_MEASUREMENTS_FIELD_DEFINITIONS } from "@/features/field-definitions/body-measurements-definitions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/body-measurements")({
   component: BodyMeasurementsPage,
@@ -36,6 +40,27 @@ function BodyMeasurementsPage() {
       return typedData.filter((record) => !record.private);
     }
   }, [typedData, showPrivate]);
+
+  const handleExport = async () => {
+    if (typedData.length === 0) {
+      toast.error("Add a body measurement before exporting CSV.");
+      return;
+    }
+
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const savedPath = await exportToCSV(
+      typedData as unknown as Record<string, unknown>[],
+      BODY_MEASUREMENTS_FIELD_DEFINITIONS.fields,
+      `body_measurements_export_${timestamp}.csv`,
+    );
+
+    if (!savedPath) {
+      toast.error("Failed to export body measurements CSV.");
+      return;
+    }
+
+    toast.success("Body measurements CSV exported successfully.");
+  };
 
   const guideContent = [
     {
@@ -124,6 +149,10 @@ function BodyMeasurementsPage() {
             showPrivate={showPrivate}
             onToggle={setShowPrivate}
           />
+          <Button variant="outline" className="gap-2" onClick={() => void handleExport()}>
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
           <BodyMeasurementsCSVImport />
           <BodyMeasurementManager />
         </FeatureHeader>

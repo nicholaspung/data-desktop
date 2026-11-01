@@ -7,6 +7,7 @@ import { InfoPanel, CompactInfoPanel } from "@/components/reusable/info-panel";
 import CategoryManager from "@/features/daily-tracker/category-manager";
 import AddMetricModal from "@/features/daily-tracker/add-metric-modal";
 import MetricLogger from "@/features/daily-tracker/metric-logger";
+import { MetricArchiveExportButton } from "@/features/daily-tracker/export-button";
 import { createFileRoute } from "@tanstack/react-router";
 import { FEATURE_ICONS } from "@/lib/icons";
 import { PlusSquare, Tag } from "lucide-react";
@@ -71,6 +72,7 @@ Use the calendar toggle to control which metrics appear in your daily tracking v
         >
           <AddMetricModal buttonLabel="Add Metric" buttonSize="sm" />
           <CategoryManager />
+          <MetricArchiveExportButton />
         </FeatureHeader>
       }
       sidebar={
