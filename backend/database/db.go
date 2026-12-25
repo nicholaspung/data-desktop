@@ -22,7 +22,7 @@ func Initialize(dbPath string) error {
 
 	var err error
 	log.Printf("Opening database connection...\n")
-	DB, err = sql.Open("sqlite", dbPath)
+	DB, err = sql.Open("sqlite", dbPath+"?_pragma=busy_timeout(10000)")
 	if err != nil {
 		log.Printf("Error opening database: %v\n", err)
 		return err
