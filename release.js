@@ -16,6 +16,7 @@ const VERSION_FILE_PATH = path.join(
   "lib",
   "version.ts"
 );
+const WAILS_CONFIG_PATH = path.join(__dirname, "wails.json");
 
 function getCurrentVersion() {
   try {
@@ -60,6 +61,14 @@ function updateVersionFile(newVersion) {
     );
 
     fs.writeFileSync(VERSION_FILE_PATH, fileContent, "utf8");
+
+    const wailsConfig = JSON.parse(fs.readFileSync(WAILS_CONFIG_PATH, "utf8"));
+    wailsConfig.info.productVersion = newVersion;
+    fs.writeFileSync(
+      WAILS_CONFIG_PATH,
+      `${JSON.stringify(wailsConfig, null, 2)}\n`,
+      "utf8"
+    );
     console.log(`Version updated to ${newVersion} in ${VERSION_FILE_PATH}`);
   } catch (err) {
     console.error(`Error updating version file: ${err.message}`);
