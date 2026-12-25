@@ -45,7 +45,7 @@ jobs:
           - name: windows
             os: windows-latest
           - name: macos
-            os: macos-latest
+            os: macos-26-intel
           - name: linux
             os: ubuntu-latest
     defaults:
@@ -58,7 +58,7 @@ jobs:
           go-version-file: go.mod
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install Linux libraries
@@ -98,33 +98,19 @@ jobs:
           name: release-${{ matrix.name }}
           path: release_files/
           if-no-files-found: error
-
-  windows-upgrade:
-    name: Upgrade v0.0.29 on Windows
-    needs: build
-    runs-on: windows-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-      - uses: actions/download-artifact@v8
-        with:
-          name: release-windows
-          path: new
-      - name: Download the previous release
-        shell: bash
+      - name: Upgrade a real v0.0.29 install
+        if: matrix.name == 'windows'
+        timeout-minutes: 8
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download v0.0.29 --pattern DataDesktop_windows_amd64.exe --dir old
-      - name: Upgrade and compare data
-        run: node scripts/test-windows-upgrade.mjs old/DataDesktop_windows_amd64.exe new
+        run: |
+          gh release download v0.0.29 --pattern DataDesktop_windows_amd64.exe --dir old
+          node scripts/test-windows-upgrade.mjs old/DataDesktop_windows_amd64.exe release_files
 
   release:
     name: Create Release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [check, build, windows-upgrade]
+    needs: [check, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
