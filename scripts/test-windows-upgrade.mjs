@@ -39,9 +39,18 @@ async function until(label, check, timeout = 45_000) {
 
 async function openApp(exe) {
   const child = spawn(exe, [], {
-    stdio: "inherit",
+    stdio: ["ignore", "pipe", "inherit"],
     env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: debugArguments },
   });
+  let output = "";
+  child.stdout.on("data", (chunk) => {
+    output += chunk;
+  });
+  await until(`${path.basename(exe)} startup`, () => output.includes("Database cleanup completed successfully")).catch((error) => {
+    console.log(output);
+    throw error;
+  });
+  await sleep(1_000);
   const page = await until(`${path.basename(exe)} window`, async () => {
     const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
     return targets.find((target) => target.type === "page" && target.url.includes("wails"));

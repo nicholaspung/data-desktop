@@ -32,6 +32,11 @@ jobs:
           echo "app $app, installer $installer, ref $GITHUB_REF"
           test -n "$app" && test "$app" = "$installer"
           case "$GITHUB_REF" in refs/tags/*) test "$GITHUB_REF_NAME" = "v$app" ;; esac
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Test the database
+        run: go test ./backend/...
       - name: Test export formats
         run: find frontend/src -name '*.test.mjs' -print0 | xargs -0 node --test
 
