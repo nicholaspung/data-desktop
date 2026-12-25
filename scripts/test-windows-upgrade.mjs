@@ -17,6 +17,8 @@ const backups = path.join(APPDATA, "DataDesktop", "backups");
 const installDir = path.join(LOCALAPPDATA, "Programs", "DataDesktop");
 const newExe = path.join(installDir, "DataDesktop.exe");
 const port = 9333;
+const debugArguments = `--remote-debugging-port=${port} --remote-allow-origins=*`;
+const debugPolicy = "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments";
 
 const hash = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
@@ -38,11 +40,15 @@ async function until(label, check, timeout = 45_000) {
 async function openApp(exe) {
   const child = spawn(exe, [], {
     stdio: "inherit",
-    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
+    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: debugArguments },
   });
   const page = await until(`${path.basename(exe)} window`, async () => {
     const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
     return targets.find((target) => target.type === "page" && target.url.includes("wails"));
+  }).catch((error) => {
+    execFileSync("powershell", ["-NoProfile", "-Command",
+      "Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Select-Object -First 1 -ExpandProperty CommandLine"], { stdio: "inherit" });
+    throw error;
   });
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
@@ -101,8 +107,11 @@ function install() {
   return spawnSync(setup, ["/S"], { stdio: "inherit" }).status;
 }
 
-console.log("1. Create data with v0.0.29");
+assert.equal(process.env.GITHUB_ACTIONS, "true", "run this only on a disposable GitHub runner");
 assert.equal(existsSync(database), false, "test must start without a database");
+execFileSync("reg", ["add", debugPolicy, "/v", "*", "/t", "REG_SZ", "/d", debugArguments, "/f"]);
+
+console.log("1. Create data with v0.0.29");
 let app = await openApp(oldExe);
 await app.run(`
   const app = window.go.backend.App;
