@@ -46,8 +46,12 @@ async function openApp(exe) {
   child.stdout.on("data", (chunk) => {
     output += chunk;
   });
-  await until(`${path.basename(exe)} startup`, () => output.includes("Database cleanup completed successfully")).catch((error) => {
+  await until(`${path.basename(exe)} startup`, () => output.includes("Database cleanup completed successfully"), 20_000).catch(async (error) => {
     console.log(output);
+    const exited = new Promise((resolve) => child.once("exit", resolve));
+    child.kill();
+    await exited;
+    await sleep(2_000);
     throw error;
   });
   await sleep(1_000);
@@ -103,6 +107,16 @@ async function openApp(exe) {
   return { run, close };
 }
 
+async function openOldApp(attempts = 3) {
+  try {
+    return await openApp(oldExe);
+  } catch (error) {
+    if (attempts === 1 || !error.message.endsWith("startup")) throw error;
+    console.log("v0.0.29 stopped during startup, which v0.0.30 fixes. Opening it again.");
+    return openOldApp(attempts - 1);
+  }
+}
+
 const readEverything = `
   const app = window.go.backend.App;
   const records = {};
@@ -121,7 +135,7 @@ assert.equal(existsSync(database), false, "test must start without a database");
 execFileSync("reg", ["add", debugPolicy, "/v", "*", "/t", "REG_SZ", "/d", debugArguments, "/f"]);
 
 console.log("1. Create data with v0.0.29");
-let app = await openApp(oldExe);
+let app = await openOldApp();
 await app.run(`
   const app = window.go.backend.App;
   const add = (dataset, value) => app.AddRecord(dataset, JSON.stringify(value), false);
